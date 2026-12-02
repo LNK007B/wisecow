@@ -1,3 +1,4 @@
+
 name: Wisecow CI/CD
 
 on:
@@ -15,7 +16,7 @@ jobs:
 
       - name: Test repository
         run: |
-          echo "wisecow source code checked out successfully "
+          echo "Wisecow source code checked out successfully"
           test -f Dockerfile
           test -f wisecow.sh
 
@@ -36,3 +37,45 @@ jobs:
           tags: |
             ${{ secrets.DOCKERHUB_USERNAME }}/wisecow:latest
             ${{ secrets.DOCKERHUB_USERNAME }}/wisecow:${{ github.sha }}
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Start Minikube
+        uses: medyagh/setup-minikube@v0.0.21
+
+      - name: Check Kubernetes cluster
+        run: kubectl get nodes
+
+      - name: Deploy Wisecow
+        run: |
+          kubectl apply -f k8s/deployment.yml
+          kubectl apply -f k8s/service.yml
+
+      - name: Update deployment image
+        run: |
+          kubectl set image deployment/wisecow-deployment \
+            wisecow=${{ secrets.DOCKERHUB_USERNAME }}/wisecow:${{ github.sha }}
+
+      - name: Wait for deployment
+        run: |
+          kubectl rollout status deployment/wisecow-deployment --timeout=180s
+
+      - name: Test Wisecow service
+        run: |
+          kubectl port-forward service/wisecow-service 4499:4499 > /tmp/port-forward.log 2>&1 &
+          for attempt in {1..20}; do
+            if curl --fail --silent http://127.0.0.1:4499/; then
+              echo "Wisecow application test successful"
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/port-forward.log
+          echo "Wisecow application test failed"
+          exit 1
