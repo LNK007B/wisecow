@@ -6,3 +6,6 @@ tls/
 
 # Temporary Helm installer
 get_helm.sh
+
+# Monitoring output logs
+*.log

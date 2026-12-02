@@ -179,3 +179,39 @@ Using Helm to install a Kubernetes component.
 Automating Docker builds and Kubernetes deployment testing with GitHub Actions.
 
 Troubleshooting issues across the application, container and Kubernetes environment.
+## Monitoring Scripts
+
+As part of this project, I also created two Bash scripts to practise basic system and application monitoring.
+
+### 1. Application Health Checker
+
+The script checks whether the Wisecow application is responding by sending an HTTP request using `curl`.
+
+- Checks the HTTP status code.
+- Reports whether the application is UP or DOWN.
+- Displays a timestamp with the result.
+- Saves the output in a log file.
+
+Run it using:
+
+```bash
+./scripts/app_health_check.sh
+```
+
+### 2. System Health Monitoring
+
+This script checks basic Linux system resource usage and displays alerts when configured thresholds are exceeded.
+
+- CPU usage
+- Memory usage
+- Disk usage
+- Running processes
+- Top CPU-consuming processes
+
+The results are also saved in a log file.
+
+Run it using:
+
+```bash
+./scripts/system_health_check.sh
+```
