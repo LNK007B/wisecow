@@ -11,9 +11,9 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: action/checkout@v6
+        uses: actions/checkout@v6
 
-      - test: Test repository
+      - name: Test repository
         run: |
           echo "wisecow source code checked out successfully "
           test -f Dockerfile
