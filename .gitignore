@@ -1,0 +1,8 @@
+# TLS private key
+tls/tls.key
+
+# Generated TLS certificates and private keys
+tls/
+
+# Temporary Helm installer
+get_helm.sh
